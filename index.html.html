@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TXT - HTML Dönüştürücü</title>
+    <style>
+        :root { --primary: #4a90e2; --bg: #f5f7fa; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 600px; text-align: center; }
+        h1 { color: #333; margin-bottom: 20px; }
+        input[type="file"] { margin: 20px 0; padding: 10px; border: 2px dashed var(--primary); width: 80%; border-radius: 8px; cursor: pointer; }
+        #preview { margin-top: 30px; text-align: left; background: #fff; padding: 20px; border-radius: 8px; border-left: 5px solid var(--primary); display: none; width: 100%; max-width: 600px; }
+        .line { margin-bottom: 10px; line-height: 1.6; color: #444; }
+        .download-btn { background: #27ae60; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 20px; cursor: pointer; border: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📄 TXT'den Site Yap</h1>
+        <p>Bir .txt dosyası seçin, anında HTML'e dönüşsün!</p>
+        <input type="file" id="fileInput" accept=".txt">
+        <div id="downloadArea"></div>
+    </div>
+
+    <div id="preview">
+        <h2 id="outputTitle">Önizleme</h2>
+        <hr>
+        <div id="outputContent"></div>
+    </div>
+
+    <script>
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.split('\n');
+                
+                let htmlContent = "";
+                let title = "Metin Belgesi";
+
+                lines.forEach((line, index) => {
+                    if (index === 0 && line.trim() !== "") {
+                        title = line; // İlk satırı başlık yap
+                        htmlContent += `<h1>${line}</h1>`;
+                    } else if (line.trim() !== "") {
+                        htmlContent += `<p class="line">${line}</p>`;
+                    }
+                });
+
+                // Önizlemeyi göster
+                document.getElementById('preview').style.display = "block";
+                document.getElementById('outputContent').innerHTML = htmlContent;
+
+                // İndirme butonu oluştur
+                const fullHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:sans-serif; max-width:800px; margin:50px auto; padding:20px; line-height:1.6;} h1{color:#4a90e2; border-bottom:2px solid #eee;}</style></head><body>${htmlContent}</body></html>`;
+                
+                const blob = new Blob([fullHtml], {type: 'text/html'});
+                const url = URL.createObjectURL(blob);
+                
+                document.getElementById('downloadArea').innerHTML = `
+                    <a href="${url}" download="yeni_sitem.html" class="download-btn">Dönüştürülen HTML'i İndir</a>
+                `;
+            };
+            reader.readAsText(file);
+        });
+    </script>
+
+</body>
+</html>
